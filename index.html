@@ -209,4 +209,32 @@ document.addEventListener('click',function(e){
  const match=[...document.querySelectorAll('#navigation a[data-classe]')].find(a=>a.textContent.trim().toLowerCase()===name.toLowerCase());
  if(match){e.preventDefault();match.click();}
 });
-</script><div aria-label="Contact rapide" class="boost-contact-bar"><a class="boost-call" href="tel:+22374214601">☎ Appeler</a><a aria-label="WhatsApp" class="whatsapp" href="https://wa.me/22374214601?text=Bonjour%20Boost%27Apprentissages" target="_blank">WhatsApp</a></div></body></html>
+</script><div aria-label="Contact rapide" class="boost-contact-bar"><a class="boost-call" href="tel:+22374214601">☎ Appeler</a><a aria-label="WhatsApp" class="whatsapp" href="https://wa.me/22374214601?text=Bonjour%20Boost%27Apprentissages" target="_blank">WhatsApp</a></div><script>
+(() => {
+ const url = 'https://ynddobhyymfapkltlqbq.supabase.co';
+ const key = 'sb_publishable_CUIJh2wG9ocUFaFH52DsuA_Lu6lZ9CM';
+ const section = document.getElementById('ressources');
+ const area = document.createElement('div'); area.className='classe-grid';
+ const status = document.createElement('p'); status.setAttribute('role','status');
+ const heading = document.createElement('h3'); heading.textContent='Ressources disponibles en ligne';
+ const retry = document.createElement('button'); retry.className='btn'; retry.textContent='Actualiser les ressources';
+ section.append(heading,status,area,retry);
+ async function load(){
+  retry.disabled=true; status.textContent='Chargement des ressources…';
+  try {
+   const response=await fetch(url+'/rest/v1/ressources?select=titre,description&limit=100',{headers:{apikey:key,Accept:'application/json'},signal:AbortSignal.timeout(15000)});
+   if(!response.ok) throw new Error('HTTP '+response.status);
+   const rows=await response.json();
+   area.replaceChildren();
+   for(const row of rows){const card=document.createElement('article');card.className='classe-tile';const h=document.createElement('h3');h.textContent=row.titre||'Ressource pédagogique';const p=document.createElement('p');p.textContent=row.description||'';card.append(h,p);area.append(card);}
+   status.textContent=rows.length?rows.length+' ressource(s) disponible(s).':'Aucune ressource disponible pour le moment.';
+  } catch(error){status.textContent='Impossible de charger les ressources. Vérifiez votre connexion ou réessayez.';console.warn('Ressources Supabase',error);}
+  finally{retry.disabled=false;}
+ }
+ retry.addEventListener('click',load);
+ let loaded=false;
+ function check(){if(section.classList.contains('page-active')&&!loaded){loaded=true;load();}}
+ new MutationObserver(check).observe(section,{attributes:true,attributeFilter:['class']});check();
+})();
+</script>
+</body></html>
