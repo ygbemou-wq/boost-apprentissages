@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /espace.html
+Disallow: /api/
+
+Sitemap: https://boost5.vercel.app/sitemap.xml
